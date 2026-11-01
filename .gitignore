@@ -1,0 +1,21 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+artifacts/
+*.user
+*.log
+*.bak
+*.mdf
+*.ldf
+*.pfx
+*.key
+*.local.json
+.env*
+!*.example
+**/appsettings.Development.json
+**/secrets.json
+NuGet.local.config
+
+# Kurulum paketi çıktısı (yayın klasöründe appsettings.local.json olabilir)
+installer/output/

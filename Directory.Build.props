@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <!-- Derlenen tüm .exe/.dll dosyalarının "Ayrıntılar" sekmesinde görünen bilgiler -->
+  <PropertyGroup>
+    <Authors>Selim Yağbasan (250541111)</Authors>
+    <Company>Selim Yağbasan</Company>
+    <Product>OtoNabız</Product>
+    <Description>OtoNabız – Araç sağlık, bakım ve servis takip sistemi. Nesne Tabanlı Programlama dönem projesi.</Description>
+    <Copyright>© 2026 Selim Yağbasan – 250541111</Copyright>
+    <Version>1.1.0</Version>
+  </PropertyGroup>
+</Project>
