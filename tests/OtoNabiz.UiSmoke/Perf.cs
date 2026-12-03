@@ -1,0 +1,102 @@
+using System.Diagnostics;
+using System.Text.Json;
+using OtoNabiz.Desktop;
+
+/// <summary>
+/// Arayüz hız ölçümü (<c>--perf</c>): ana pencereyi ekranda açar; sunucu çağrısı, sayfa geçişi,
+/// tam yeniden çizim, kaydırma ve pencere boyutlandırma sürelerini milisaniye olarak yazar.
+/// Takılmaların nerede olduğunu tahmin yerine ölçerek bulmak içindir.
+/// </summary>
+internal static class Perf
+{
+    private const int Repeats = 5;
+    private const int ScrollSteps = 10;
+    private const int ScrollDelta = 40;
+    private const int ResizeSteps = 10;
+    private const int ResizeDelta = 20;
+    private static readonly string[] ApiPaths = ["customers", "vehicles", "orders", "parts"];
+
+    public static int Run(MainForm form, IApiClient api)
+    {
+        form.StartPosition = FormStartPosition.Manual;
+        form.Location = new Point(0, 0);
+        var failed = 0;
+        form.Shown += async (_, _) =>
+        {
+            try
+            {
+                foreach (var path in ApiPaths)
+                {
+                    var call = Stopwatch.StartNew();
+                    await api.Get<JsonElement>(path);
+                    Console.WriteLine($"API {path,-10}: {call.ElapsedMilliseconds,5} ms");
+                }
+                foreach (var page in form.PageKeys)
+                {
+                    var watch = Stopwatch.StartNew();
+                    await form.Navigate(page);
+                    form.Update();
+                    var open = watch.ElapsedMilliseconds;
+                    Console.WriteLine($"{page,-12} aç: {open,5} ms   yeniden çiz: {Repaint(form),6:0.0} ms   kaydır: {Scroll(form),6:0.0} ms/adım");
+                }
+                await form.Navigate("Dashboard");
+                Console.WriteLine($"Boyutlandırma (Genel bakış): {Resize(form):0.0} ms/adım");
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+                failed = 1;
+            }
+            finally
+            {
+                form.Close();
+            }
+        };
+        Application.Run(form);
+        return failed;
+    }
+
+    private static double Repaint(Form form)
+    {
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < Repeats; i++) form.Refresh();
+        return watch.Elapsed.TotalMilliseconds / Repeats;
+    }
+
+    /// <summary>Kaydırılabilir ilk paneli bulur ve fare tekerleği gibi adım adım kaydırır.</summary>
+    private static double Scroll(Form form)
+    {
+        var panel = Find(form);
+        if (panel == null) return 0;
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < ScrollSteps; i++)
+        {
+            panel.AutoScrollPosition = new Point(0, (i + 1) * ScrollDelta);
+            panel.Invalidate(true);
+            form.Update();
+        }
+        panel.AutoScrollPosition = Point.Empty;
+        return watch.Elapsed.TotalMilliseconds / ScrollSteps;
+    }
+
+    private static double Resize(Form form)
+    {
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < ResizeSteps; i++)
+        {
+            form.Width += i % 2 == 0 ? ResizeDelta : -ResizeDelta;
+            form.Update();
+        }
+        return watch.Elapsed.TotalMilliseconds / ResizeSteps;
+    }
+
+    private static ScrollableControl? Find(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            if (child is ScrollableControl { AutoScroll: true, VerticalScroll.Visible: true } s) return s;
+            if (Find(child) is { } found) return found;
+        }
+        return null;
+    }
+}
