@@ -8,7 +8,7 @@ namespace OtoNabiz.Desktop;
 /// yapay zekâdan (Gemini) gelir; bağlantı yoksa sunucu kayıtlardan çevrimdışı özet üretir.
 /// Ana penceredeki diğer ekranlar gibi menüden açılır, ayrı pencere değildir.
 /// </summary>
-public sealed class AssistantPage : XtraUserControl, IPage
+public sealed class AssistantPage : GlassPage, IPage
 {
     private const int HistoryToSend = 6;
     private const int MaxAnswerLength = 4000;
@@ -33,8 +33,6 @@ public sealed class AssistantPage : XtraUserControl, IPage
     public AssistantPage(IApiClient api)
     {
         this.api = api;
-        Dock = DockStyle.Fill;
-        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
         transcript.Properties.ReadOnly = true;
         transcript.Properties.Appearance.Font = new Font("Segoe UI", 11);
         question.Properties.NullValuePrompt = "Sorunuzu yazın ve Gönder'e basın…";
@@ -64,25 +62,6 @@ public sealed class AssistantPage : XtraUserControl, IPage
         car.Properties.DataSource = active.Select(v => new Choice(v.Id, $"{v.Plate} • {v.Brand} {v.Model}")).ToList();
         if (active.Count > 0) car.EditValue = active[0].Id;
         ResetConversation(Welcome); // İlk araç seçimi "yeni sohbet" mesajı yazmasın.
-    }
-
-    /// <summary>Ana pencerede yuvarlak cam yüzey çizilir (liste ekranlarıyla aynı görünüm).</summary>
-    protected override void OnPaintBackground(PaintEventArgs e)
-    {
-        if (!Glass.IsActive(this))
-        {
-            base.OnPaintBackground(e);
-            return;
-        }
-        if (Parent is BackdropPanel) Glass.PaintSheet(this, e, 14);
-        else Glass.PaintCard(this, e);
-    }
-
-    /// <summary>Sayfa yüzeyi olarak yerleşince içerik yuvarlak köşelerden içeride kalsın.</summary>
-    protected override void OnParentChanged(EventArgs e)
-    {
-        base.OnParentChanged(e);
-        Padding = Parent is BackdropPanel ? new Padding(10, 4, 10, 10) : Padding.Empty;
     }
 
     private static FlowLayoutPanel Strip(DockStyle dock, int height, Padding padding) => new()

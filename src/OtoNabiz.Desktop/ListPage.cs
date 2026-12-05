@@ -9,7 +9,7 @@ namespace OtoNabiz.Desktop;
 /// Generic liste sayfası (soyut temel sınıf): başlık, araç çubuğu ve DevExpress GridControl içerir.
 /// Satırların nereden yükleneceğini alt sınıf <see cref="LoadRows"/> metodu ile belirler.
 /// </summary>
-public abstract class ListPage<T> : XtraUserControl, IPage where T : class
+public abstract class ListPage<T> : GlassPage, IPage where T : class
 {
     private const int ToolbarHeight = 56;
     private bool configured;
@@ -17,9 +17,6 @@ public abstract class ListPage<T> : XtraUserControl, IPage where T : class
     protected ListPage(string caption)
     {
         Caption = caption;
-        Dock = DockStyle.Fill;
-        // AllPaintingInWmPaint: zemin ekrana tamponsuz ayrıca silinmez (yalnız çift tamponlu tek çizim).
-        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
         View = new GridView(Grid);
         Grid.MainView = View;
         Controls.Add(Grid);
@@ -45,28 +42,6 @@ public abstract class ListPage<T> : XtraUserControl, IPage where T : class
         WrapContents = false,
         BackColor = Color.Transparent
     };
-
-    /// <summary>
-    /// Ana pencerede sayfa doğrudan arka plan üzerindeyse yuvarlak cam yüzey, bir kartın içindeyse
-    /// düz cam dolgu çizilir. Diyaloglarda normal tema kullanılır.
-    /// </summary>
-    protected override void OnPaintBackground(PaintEventArgs e)
-    {
-        if (!Glass.IsActive(this))
-        {
-            base.OnPaintBackground(e);
-            return;
-        }
-        if (Parent is BackdropPanel) Glass.PaintSheet(this, e, 14);
-        else Glass.PaintCard(this, e);
-    }
-
-    /// <summary>Sayfa yüzeyi olarak yerleşince içerik yuvarlak köşelerden içeride kalsın.</summary>
-    protected override void OnParentChanged(EventArgs e)
-    {
-        base.OnParentChanged(e);
-        Padding = Parent is BackdropPanel ? new Padding(10, 4, 10, 10) : Padding.Empty;
-    }
 
     /// <summary>Doluysa yalnızca bu alanlar gösterilir (ör. genel bakıştaki dar liste).</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
