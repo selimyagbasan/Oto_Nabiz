@@ -35,7 +35,8 @@ public sealed class AssistantPage : GlassPage, IPage
         this.api = api;
         transcript.Properties.ReadOnly = true;
         transcript.Properties.Appearance.Font = new Font("Segoe UI", 11);
-        question.Properties.NullValuePrompt = "Sorunuzu yazın ve Gönder'e basın…";
+        question.Properties.NullValuePrompt = "Sorunuzu yazın; Gönder'e basın ya da Ctrl+Enter kullanın…";
+        question.KeyDown += OnQuestionKeyDown;
 
         ConfigureFilters();
         ConfigureButtons();
@@ -105,6 +106,14 @@ public sealed class AssistantPage : GlassPage, IPage
         var panel = Strip(DockStyle.Top, 48, new Padding(4, 2, 4, 2));
         foreach (var sample in SampleQuestions) panel.Controls.Add(Ui.Button(sample, null, () => Ask(sample)));
         return panel;
+    }
+
+    /// <summary>Ctrl+Enter soruyu gönderir; tek başına Enter yeni satır açar (uzun sorular için).</summary>
+    private async void OnQuestionKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter || !e.Control) return;
+        e.SuppressKeyPress = true;
+        await Ui.Run(() => Ask(question.Text));
     }
 
     private void ResetConversation(string message)
