@@ -127,23 +127,40 @@ public sealed class AssistantPage : GlassPage, IPage
         if (car.EditValue == null) throw new InvalidOperationException("Önce bir araç seçin.");
         text = text.Trim();
         if (text.Length == 0) return;
+        // Soru hemen görünür; yanıt gelene kadar altında bekleme satırı durur.
+        var before = transcript.Text + $"\r\nSiz: {text}\r\n\r\n";
+        ShowTranscript(before + Pending);
         SetBusy(true);
+        var answered = false;
         try
         {
             var input = new ChatInput(from.DateTime, to.DateTime, text, history.TakeLast(HistoryToSend).ToList());
             var response = await api.Send<ChatResponse>(HttpMethod.Post, $"api/vehicles/{car.EditValue}/chat", input);
             if (IsDisposed) return;
-            transcript.Text += $"\r\nSiz: {text}\r\n\r\nOtoNabız – {response.Source} ({response.From:dd.MM.yyyy} – {response.To:dd.MM.yyyy}, {response.RecordCount} kayıt):\r\n{response.Answer}\r\n";
-            transcript.SelectionStart = transcript.Text.Length;
-            transcript.ScrollToCaret();
+            ShowTranscript(before + $"OtoNabız – {response.Source} ({response.From:dd.MM.yyyy} – {response.To:dd.MM.yyyy}, {response.RecordCount} kayıt):\r\n{response.Answer}\r\n");
             history.Add(new ChatMessage("user", text));
             history.Add(new ChatMessage("assistant", response.Answer.Length > MaxAnswerLength ? response.Answer[..MaxAnswerLength] : response.Answer));
             question.Text = "";
+            answered = true;
         }
         finally
         {
-            if (!IsDisposed) SetBusy(false);
+            if (!IsDisposed)
+            {
+                // Hata olursa bekleme satırı kalmasın; soru kutusundaki metin yeniden denemek için durur.
+                if (!answered) ShowTranscript(before + "(Yanıt alınamadı.)\r\n");
+                SetBusy(false);
+            }
         }
+    }
+
+    private const string Pending = "OtoNabız yanıt hazırlıyor…\r\n";
+
+    private void ShowTranscript(string text)
+    {
+        transcript.Text = text;
+        transcript.SelectionStart = transcript.Text.Length;
+        transcript.ScrollToCaret();
     }
 
     private void SetBusy(bool busy)
