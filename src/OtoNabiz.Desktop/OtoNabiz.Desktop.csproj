@@ -5,6 +5,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>..\..\assets\otonabiz.ico</ApplicationIcon>
+    <!-- Yayında kod önceden derlenir (ReadyToRun): ilk açılışta JIT beklemesi, özellikle
+         DevExpress grafik ve tablolarının ilk çiziminde, belirgin biçimde kısalır. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <None Update="Assets\**" CopyToOutputDirectory="PreserveNewest" />
