@@ -3,8 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="../OtoNabiz.Data/OtoNabiz.Data.csproj" />
     <ProjectReference Include="../OtoNabiz.Contracts/OtoNabiz.Contracts.csproj" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <!-- Yerel gizli ayarlar (AI anahtarı) derleme/yayın çıktısına ve kurulum paketine girmez. -->
