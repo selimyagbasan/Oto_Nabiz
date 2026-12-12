@@ -41,7 +41,7 @@ Bu bilgisayarda ilk kurulum ve yayınlama tamamlandıysa `./scripts/Open-Demo.ps
 - Tarih veya kayıtlı kilometreye dayalı bakım planları.
 - Servis tutarı / tahsilat raporları, DevExpress grafikleri (çubuk + halka) ve parça kullanım PDF/Excel çıktısı.
 - DevExpress XtraReport ile yazdırılabilir servis özeti (fatura değildir).
-- Araç ve tarih aralığına bağlı, yalnızca kayıt okuyan yapay zekâ asistanı (Gemini; bağlantı yoksa çevrimdışı özet).
+- Araç ve tarih aralığına bağlı, yalnızca kayıt okuyan yapay zekâ asistanı (Gemini; bağlantı yoksa çevrimdışı özet). Ana pencerede bir ekran olarak açılır; Ctrl+Enter ile soru gönderilir.
 - Identity parola hashleme, giriş kilidi, sunucuda rol denetimi ve sürüm çakışması kontrolü.
 
 ## DevExpress arayüzü

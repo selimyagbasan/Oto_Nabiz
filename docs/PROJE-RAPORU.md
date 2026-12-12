@@ -104,7 +104,7 @@ Kullanılan parçalar servis tamamlanınca stoktan düşer. Rapor, servis tarihi
 
 ## 7. Yapay zekâ özelliği
 
-Araç asistanı, seçilen otomobilin belirli tarih aralığındaki servis kayıtlarını ve açık bakım planlarını bağlam olarak kullanır. "Son bakımda ne yapıldı?", "Hangi parça tekrar değişti?", "Ödenmemiş tutar ne kadar?" gibi sorulara Türkçe yanıt verir.
+Araç asistanı, seçilen otomobilin belirli tarih aralığındaki servis kayıtlarını ve açık bakım planlarını bağlam olarak kullanır. "Son bakımda ne yapıldı?", "Hangi parça tekrar değişti?", "Ödenmemiş tutar ne kadar?" gibi sorulara Türkçe yanıt verir. Asistan ayrı bir pencere değil, menüden açılan bir ekrandır (`AssistantPage`); soru Gönder düğmesi veya Ctrl+Enter ile gönderilir, yanıt beklenirken sohbet alanında bilgi satırı görünür.
 
 - **Birincil sağlayıcı:** Google Gemini, OpenAI uyumlu uç üzerinden (`OpenAiUyumluAsistan`).
 - **Yedek:** Anahtar yoksa, kota dolduysa (429) veya servis yanıt vermezse (503) `YedekliAsistan` kural tabanlı `KayitOzetAsistani`na geçer. Böylece sunumda internet olmasa da özellik çalışır; yanıtın kaynağı ekranda gösterilir.
@@ -121,6 +121,8 @@ Araç asistanı, seçilen otomobilin belirli tarih aralığındaki servis kayıt
 - **Güvenlik açığı bulunan bağımlılık:** `System.Security.Cryptography.Pkcs` geçişli paketindeki bilinen açık, güncel sürüm doğrudan referansla giderildi; `dotnet list package --vulnerable` temiz.
 - **Gizli anahtarın yayın paketine girmesi:** Web SDK tüm JSON dosyalarını çıktıya kopyaladığından `appsettings.local.json` proje dosyasında yayından hariç tutuldu.
 - **Saydamlık sınırı:** WinForms ve DevExpress kontrolleri gerçek saydamlığı desteklemediğinden cam efekti, önceden bulanıklaştırılmış görselin konuma göre parça parça çizilmesiyle elde edildi.
+- **Arayüzde takılma:** Cam tema eklendikten sonra ekran geçişleri 1–1,5 saniye sürüyordu. Tahmin yerine ölçüm yapan bir hız modu (`UiSmoke --perf`) yazıldı; saydam alt kontrollerin cam yüzeyi tüm sayfa boyutunda tekrar tekrar çizdirdiği, liste zemininin tamponsuz ikinci kez çizildiği ve tablonun her ayar değişiminde yeniden yerleştiği bulundu. Çizim yalnız yenilenen bölgeyle sınırlandı, tablo ayarları tek seferde uygulandı; ekran açılışı 100–230 ms'ye indi. Ölçümler [doğrulama belgesindedir](DOGRULAMA.md).
+- **Güncel güvenlik uyarısı:** `Microsoft.Extensions.Identity.Core` 10.0.12 için yayımlanan uyarılar, Identity ve EF Core paketlerinin 10.0.16 sürümüne yükseltilmesiyle giderildi.
 - **Ekran yerleşimi:** Otomatik ekran görüntüleri incelenerek kesilen sütunlar (içeriğe göre genişlik + yatay kaydırma), İngilizce kalan menü araması ve giriş kartı konumu düzeltildi.
 
 ## 9. Testler ve sonuç
