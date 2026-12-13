@@ -1,6 +1,6 @@
 # Doğrulama kaydı
 
-Tarih: 4 Aralık 2026 (sürüm 1.1.0). Kontroller bu geliştirme bilgisayarında yapılmıştır.
+Tarih: 13 Aralık 2026 (sürüm 1.1.0). Kontroller bu geliştirme bilgisayarında yapılmıştır.
 
 ## Doğrulananlar
 
