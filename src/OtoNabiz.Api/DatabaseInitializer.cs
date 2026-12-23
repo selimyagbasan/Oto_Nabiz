@@ -6,7 +6,7 @@ namespace OtoNabiz.Api;
 
 /// <summary>
 /// <c>--initialize</c> komutu: veritabanı geçişlerini uygular, rolleri ve ilk yöneticiyi oluşturur.
-/// İsteğe bağlı <c>--demo-admin</c> ve <c>--seed-demo</c> bayrakları ders demosu içindir.
+/// İsteğe bağlı <c>--demo-admin</c>, <c>--seed-demo</c> ve <c>--demo-records</c> bayrakları ders demosu içindir.
 /// </summary>
 public static class DatabaseInitializer
 {
@@ -27,6 +27,8 @@ public static class DatabaseInitializer
         if (!await users.Users.AnyAsync()) await CreateFirstAdmin(users, config);
         if (args.Contains("--demo-admin")) await CreateDemoAdmin(users);
         if (args.Contains("--seed-demo")) await DemoSeed.Run(db);
+        if (args.Contains("--demo-records"))
+            Console.WriteLine(await DemoRecords.Run(db) ? "Örnek kayıtlar eklendi." : "Örnek kayıtlar zaten var; değişiklik yapılmadı.");
         Console.WriteLine("Veritabanı ve ilk yönetici hazır.");
     }
 
