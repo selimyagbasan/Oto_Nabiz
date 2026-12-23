@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using OtoNabiz.Api;
 using OtoNabiz.Contracts;
 using OtoNabiz.Desktop;
@@ -6,7 +8,8 @@ using OtoNabiz.Tests;
 /// <summary>
 /// Arayüz duman testi: geçici veritabanı + bellek içi sunucu ile gerçek masaüstü formlarını açar,
 /// her ekranın verisini yükler ve ekran görüntüsünü (docs/images) kaydeder.
-/// Kullanım: dotnet run --project tests/OtoNabiz.UiSmoke -- docs/images  (hız ölçümü için: -- --perf)
+/// Kullanım: dotnet run --project tests/OtoNabiz.UiSmoke -- docs/images
+/// (hız ölçümü için: -- --perf, kayıt formları ve PDF çıktıları için: -- --forms docs/images/formlar)
 /// </summary>
 internal static class Program
 {
@@ -19,6 +22,7 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         AppAppearance.Configure();
         var perf = args.Contains("--perf");
+        var forms = args.Contains("--forms");
         var output = Path.GetFullPath(args.FirstOrDefault(a => !a.StartsWith("--")) ?? "docs/images");
         if (!perf) Directory.CreateDirectory(output);
 
@@ -27,14 +31,22 @@ internal static class Program
         {
             fixture.InitializeAsync().GetAwaiter().GetResult();
             fixture.Db(async db => { await DemoSeed.Run(db); return true; }).GetAwaiter().GetResult();
-            using var api = new ApiClient(fixture.Factory.CreateClient(new() { BaseAddress = new Uri(Server) }));
+            // Test sahtesi yerine gerçek çevrimdışı asistan kullanılır; görüntüdeki yanıt uygulamanın kendi yanıtıdır.
+            using var factory = fixture.Factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IAracAsistani, KayitOzetAsistani>()));
+            using var api = new ApiClient(factory.CreateClient(new() { BaseAddress = new Uri(Server) }));
 
-            if (!perf) RenderLogin(api, output);
+            if (!perf && !forms) RenderLogin(api, output);
             CheckLogin(api, fixture.Password);
             if (perf)
             {
                 using var form = new MainForm(api, loadOnShow: false);
                 return Perf.Run(form, api);
+            }
+            if (forms)
+            {
+                using var form = new MainForm(api, loadOnShow: false);
+                PrepareOffscreen(form);
+                return FormShots.Run(form, api, output, Save);
             }
             return RenderPages(api, output);
         }
