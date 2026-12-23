@@ -36,6 +36,12 @@ if (args.Contains("--initialize"))
     return;
 }
 
+if (args.Contains("--reset-password"))
+{
+    await DatabaseInitializer.ResetPassword(app.Services, builder.Configuration);
+    return;
+}
+
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<ActiveUserMiddleware>();

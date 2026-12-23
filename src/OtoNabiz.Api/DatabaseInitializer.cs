@@ -10,6 +10,7 @@ namespace OtoNabiz.Api;
 /// </summary>
 public static class DatabaseInitializer
 {
+    private const string DefaultAdminName = "yonetici";
     private static readonly string[] Roles = ["Admin", "Staff"];
 
     public static async Task Run(IServiceProvider services, IConfiguration config, string[] args)
@@ -31,7 +32,7 @@ public static class DatabaseInitializer
 
     private static async Task CreateFirstAdmin(UserManager<AppUser> users, IConfiguration config)
     {
-        var name = config["Bootstrap:UserName"] ?? "yonetici";
+        var name = config["Bootstrap:UserName"] ?? DefaultAdminName;
         var password = config["Bootstrap:Password"]
             ?? throw new InvalidOperationException("İlk kurulum için Bootstrap__Password gerekli.");
         var user = new AppUser { UserName = name };
@@ -48,6 +49,26 @@ public static class DatabaseInitializer
         ThrowIfFailed(await users.CreateAsync(demoAdmin));
         await users.AddToRoleAsync(demoAdmin, "Admin");
         Console.WriteLine("Demo yönetici hesabı hazır (admin / admin).");
+    }
+
+    /// <summary>
+    /// <c>--reset-password</c> komutu: sunucuya erişimi olan yöneticinin unutulan parolayı yenilemesi içindir.
+    /// Güvenlik damgası yenilendiği için hesabın açık oturumları da kapanır.
+    /// </summary>
+    public static async Task ResetPassword(IServiceProvider services, IConfiguration config)
+    {
+        var name = config["Bootstrap:UserName"] ?? DefaultAdminName;
+        var password = config["Bootstrap:Password"]
+            ?? throw new InvalidOperationException("Yeni parola için Bootstrap__Password gerekli.");
+        using var scope = services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = await users.FindByNameAsync(name)
+            ?? throw new InvalidOperationException($"Kullanıcı bulunamadı: {name}");
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        ThrowIfFailed(await users.ResetPasswordAsync(user, token, password));
+        ThrowIfFailed(await users.SetLockoutEndDateAsync(user, null));
+        ThrowIfFailed(await users.ResetAccessFailedCountAsync(user));
+        Console.WriteLine($"Parola yenilendi: {name}");
     }
 
     private static void ThrowIfFailed(IdentityResult result)
