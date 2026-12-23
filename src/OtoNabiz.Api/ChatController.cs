@@ -81,7 +81,8 @@ public partial class ChatController(AppDbContext db, Workshop shop, IAracAsistan
         return VinPattern().Replace(text, "[şasi]");
     }
 
-    [GeneratedRegex(@"\b\d{2}\s*[A-Za-zÇĞİÖŞÜçğıöşü]{1,3}\s*\d{2,5}\b")]
+    /// <summary>Plaka deseni; ISO tarihteki gün ve saat ("2026-12-23T00:00") plaka sayılmaz.</summary>
+    [GeneratedRegex(@"(?<!\d{4}-\d{2}-)\b\d{2}\s*[A-Za-zÇĞİÖŞÜçğıöşü]{1,3}\s*\d{2,5}\b")]
     private static partial Regex PlatePattern();
 
     [GeneratedRegex(@"\b[A-HJ-NPR-Z0-9]{17}\b", RegexOptions.IgnoreCase)]

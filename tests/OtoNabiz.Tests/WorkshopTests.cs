@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using OtoNabiz.Api;
 using OtoNabiz.Contracts;
 using OtoNabiz.Core;
 using Xunit;
@@ -145,6 +146,10 @@ public class WorkshopTests(AppFixture app) : IClassFixture<AppFixture>
         Assert.DoesNotContain("Private Customer", app.Ai.Context);
         Assert.DoesNotContain("05551234567", app.Ai.Context);
         Assert.DoesNotContain("Plate", app.Ai.Context);
+        // Maskeleme tarihleri (…-23T00:00) plaka sanıp bozmamalı; çevrimdışı asistan bu bağlamı okuyabilmelidir.
+        Assert.DoesNotContain("[plaka]", app.Ai.Context);
+        var offline = await new KayitOzetAsistani().Answer(app.Ai.Context, [], "Toplam servis ücreti ne kadar?", default);
+        Assert.Contains("TL", offline.Metin);
         var chat = await response.Content.ReadFromJsonAsync<ChatResponse>();
         Assert.Contains("Kayıtlarda", chat!.Answer);
         Assert.Equal("Test", chat.Source);
