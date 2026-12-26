@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -32,8 +33,11 @@ public sealed class AppFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         var server = Environment.GetEnvironmentVariable("OTONABIZ_TEST_SERVER") ?? "(localdb)\\MSSQLLocalDB";
-        Environment.SetEnvironmentVariable("ConnectionStrings__OtoNabiz",
-            $"Server={server};Database={Database};Integrated Security=true;TrustServerCertificate=true");
+        var connection = new SqlConnectionStringBuilder
+        {
+            DataSource = server, InitialCatalog = Database, IntegratedSecurity = true, TrustServerCertificate = true
+        };
+        Environment.SetEnvironmentVariable("ConnectionStrings__OtoNabiz", connection.ConnectionString);
 
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
             .UseContentRoot(Path.Combine(FindSolutionRoot(), "src", "OtoNabiz.Api"))

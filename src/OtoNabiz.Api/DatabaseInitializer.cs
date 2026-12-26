@@ -6,7 +6,7 @@ namespace OtoNabiz.Api;
 
 /// <summary>
 /// <c>--initialize</c> komutu: veritabanı geçişlerini uygular, rolleri ve ilk yöneticiyi oluşturur.
-/// İsteğe bağlı <c>--demo-admin</c>, <c>--seed-demo</c> ve <c>--demo-records</c> bayrakları ders demosu içindir.
+/// İsteğe bağlı <c>--seed-demo</c> ve <c>--demo-records</c> bayrakları ders demosu içindir.
 /// </summary>
 public static class DatabaseInitializer
 {
@@ -25,7 +25,6 @@ public static class DatabaseInitializer
 
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         if (!await users.Users.AnyAsync()) await CreateFirstAdmin(users, config);
-        if (args.Contains("--demo-admin")) await CreateDemoAdmin(users);
         if (args.Contains("--seed-demo")) await DemoSeed.Run(db);
         if (args.Contains("--demo-records"))
             Console.WriteLine(await DemoRecords.Run(db) ? "Örnek kayıtlar eklendi." : "Örnek kayıtlar zaten var; değişiklik yapılmadı.");
@@ -40,17 +39,6 @@ public static class DatabaseInitializer
         var user = new AppUser { UserName = name };
         ThrowIfFailed(await users.CreateAsync(user, password));
         await users.AddToRoleAsync(user, "Admin");
-    }
-
-    /// <summary>Yalnızca ders/demo için parola politikasını aşan admin/admin hesabı. Gerçek kurulumda kullanılmaz.</summary>
-    private static async Task CreateDemoAdmin(UserManager<AppUser> users)
-    {
-        if (await users.FindByNameAsync("admin") != null) return;
-        var demoAdmin = new AppUser { UserName = "admin" };
-        demoAdmin.PasswordHash = users.PasswordHasher.HashPassword(demoAdmin, "admin");
-        ThrowIfFailed(await users.CreateAsync(demoAdmin));
-        await users.AddToRoleAsync(demoAdmin, "Admin");
-        Console.WriteLine("Demo yönetici hesabı hazır (admin / admin).");
     }
 
     /// <summary>

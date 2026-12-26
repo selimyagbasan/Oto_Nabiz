@@ -7,13 +7,13 @@ namespace OtoNabiz.Launcher;
 /// <summary>
 /// OtoNabız başlatıcı: sunucu çalışmıyorsa arka planda başlatır, hazır olunca masaüstü uygulamasını açar.
 /// Sunucuyu kendisi başlattıysa masaüstü kapanınca sunucuyu da kapatır (--keep-server ile açık bırakılır).
-/// Ayarlar (isteğe bağlı ortam değişkenleri): OTONABIZ_SERVER, ConnectionStrings__OtoNabiz.
+/// Sunucu adresi isteğe bağlı OTONABIZ_SERVER ortam değişkeninden okunur. Bağlantı dizesi kodda tutulmaz;
+/// ConnectionStrings__OtoNabiz ortam değişkeninden veya sunucunun yanındaki appsettings.local.json dosyasından gelir.
 /// Geliştirici: Selim Yağbasan (250541111).
 /// </summary>
 internal static class Program
 {
     const string DefaultServer = "https://localhost:7243";
-    const string DefaultConnection = @"Server=(localdb)\MSSQLLocalDB;Database=OtoNabizDemo;Integrated Security=true;TrustServerCertificate=true";
     const int HealthAttempts = 60;
     const int HealthDelayMs = 500;
 
@@ -111,8 +111,6 @@ internal static class Program
                 RedirectStandardError = true
             };
             psi.Environment["ASPNETCORE_URLS"] = server;
-            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ConnectionStrings__OtoNabiz")))
-                psi.Environment["ConnectionStrings__OtoNabiz"] = DefaultConnection;
 
             var process = Process.Start(psi) ?? throw new InvalidOperationException("Sunucu işlemi başlatılamadı.");
             var host = new ServerHost(process, log);
@@ -126,7 +124,7 @@ internal static class Program
             host.Dispose();
             throw new InvalidOperationException(
                 $"Sunucu açılamadı. Ayrıntı için şu dosyaya bakın:\n{logPath}\n\n" +
-                "Sık nedenler: SQL Server LocalDB çalışmıyor, port dolu veya geliştirme sertifikası güvenilir değil (dotnet dev-certs https --trust).");
+                "Sık nedenler: veritabanı bağlantı dizesi tanımlı değil (README), SQL Server LocalDB çalışmıyor, port dolu veya geliştirme sertifikası güvenilir değil (dotnet dev-certs https --trust).");
         }
 
         async Task<bool> WaitUntilHealthy(HttpClient http, string server)

@@ -28,7 +28,7 @@ Bu bilgisayarda ilk kurulum ve yayınlama tamamlandıysa `./scripts/Open-Demo.ps
 
 - Personel girişi `src/OtoNabiz.Desktop/LoginForm.cs` içindedir. Arka plan ve logo `src/OtoNabiz.Desktop/Assets/` klasöründedir (`login_bg.jpg`, `logo.png`); dosyalar silinirse yedek görünüm kullanılır.
 - Sunucu adresi giriş ekranında görünmez: `OTONABIZ_SERVER` ortam değişkeni, exe yanındaki `client.settings.json` (`{"server":"https://..."}`) veya `https://localhost:7243` sırasıyla kullanılır.
-- Yalnızca ders/demo için basit hesap: `dotnet run --project src/OtoNabiz.Api --no-launch-profile -- --initialize --demo-admin` komutu `admin` / `admin` hesabını oluşturur (veya `Start-LocalDemo.ps1 -DemoAdmin`). Gerçek kurulumda kullanmayın.
+- Veritabanı bağlantı dizesi depoda tutulmaz. `Start-LocalDemo.ps1` ilk çalıştırmada Git dışındaki `src/OtoNabiz.Api/appsettings.local.json` dosyasına yazar (farklı sunucu için `-SqlServer`, `-Database`). `artifacts/launcher/OtoNabiz.exe` veya kurulu sürüm için bu dosyayı `OtoNabiz.Api.exe` yanına kopyalayın ya da `ConnectionStrings__OtoNabiz` ortam değişkenini tanımlayın.
 - Yönetici parolası unutulursa `./scripts/Reset-Password.ps1` yeni parolayı sorar ve `yonetici` hesabına uygular (başka hesap için `-UserName ad`). Kayıtlar değişmez.
 - Uygulama simgesi `assets/otonabiz.ico` (masaüstü, başlatıcı ve kurulumda kullanılır); `./scripts/New-AppIcon.ps1 -OutDir assets` ile yeniden üretilebilir.
 - `./scripts/Publish.ps1` sonrası `artifacts/launcher/OtoNabiz.exe` sunucuyu gerekirse başlatır ve uygulamayı açar (`--keep-server` sunucuyu açık bırakır).

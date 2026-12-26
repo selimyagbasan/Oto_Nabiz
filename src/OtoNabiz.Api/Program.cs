@@ -21,7 +21,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 }
 
 var connection = builder.Configuration.GetConnectionString("OtoNabiz")
-    ?? throw new InvalidOperationException("ConnectionStrings__OtoNabiz sunucuda tanımlanmalıdır.");
+    ?? throw new InvalidOperationException("Bağlantı dizesi yok: ConnectionStrings__OtoNabiz ortam değişkenini veya appsettings.local.json dosyasını tanımlayın.");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(connection));
 AddIdentity(builder.Services);
 AddDataProtection(builder.Services);

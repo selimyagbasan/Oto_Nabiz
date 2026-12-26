@@ -6,7 +6,10 @@ if(!(Test-Path -LiteralPath $serverExe) -or !(Test-Path -LiteralPath $desktopExe
 $ready=$false
 try{$health=Invoke-RestMethod -Uri 'https://localhost:7243/health';$ready=$health.application -eq 'OtoNabız'}catch{}
 if(!$ready){
-    $env:ConnectionStrings__OtoNabiz='Server=(localdb)\MSSQLLocalDB;Database=OtoNabizDemo;Integrated Security=true;TrustServerCertificate=true'
+    if(!$env:ConnectionStrings__OtoNabiz){
+        $settings=Join-Path $projectRoot 'src/OtoNabiz.Api/appsettings.local.json'
+        if(Test-Path -LiteralPath $settings){$env:ConnectionStrings__OtoNabiz=(Get-Content -LiteralPath $settings -Raw -Encoding UTF8|ConvertFrom-Json).ConnectionStrings.OtoNabiz}
+    }
     $env:ASPNETCORE_URLS='https://localhost:7243'
     $logs=Join-Path $projectRoot 'artifacts/logs'
     New-Item -ItemType Directory -Path $logs -Force|Out-Null

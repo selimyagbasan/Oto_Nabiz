@@ -9,7 +9,7 @@ using OtoNabiz.Tests;
 /// Arayüz duman testi: geçici veritabanı + bellek içi sunucu ile gerçek masaüstü formlarını açar,
 /// her ekranın verisini yükler ve ekran görüntüsünü (docs/images) kaydeder.
 /// Kullanım: dotnet run --project tests/OtoNabiz.UiSmoke -- docs/images
-/// (hız ölçümü için: -- --perf, kayıt formları ve PDF çıktıları için: -- --forms docs/images/formlar)
+/// (hız ölçümü için: -- --perf, kayıt formları ve PDF çıktıları için: -- --forms artifacts/formlar)
 /// </summary>
 internal static class Program
 {

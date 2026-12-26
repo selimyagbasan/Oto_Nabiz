@@ -7,7 +7,7 @@ using OtoNabiz.Desktop;
 /// <summary>
 /// Açılır pencerelerin (kayıt formları, servis detayı, sağlık kartı) görüntülerini ve örnek PDF çıktılarını üretir.
 /// Pencereler gerçek düğmelere basılarak açılır; modal pencereler açıkken adımlar zamanlayıcıyla sürdürülür.
-/// Kullanım: dotnet run --project tests/OtoNabiz.UiSmoke -- --forms docs/images/formlar
+/// Kullanım: dotnet run --project tests/OtoNabiz.UiSmoke -- --forms artifacts/formlar
 /// </summary>
 internal static class FormShots
 {

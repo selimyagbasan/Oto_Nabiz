@@ -1,4 +1,4 @@
-param([switch]$SeedDemo,[switch]$DemoAdmin)
+param([switch]$SeedDemo,[string]$SqlServer='(localdb)\MSSQLLocalDB',[string]$Database='OtoNabizDemo')
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 Push-Location $projectRoot
@@ -9,14 +9,13 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Derleme başarısız.'}
     dotnet dev-certs https --trust
     if($LASTEXITCODE -ne 0){throw 'Yerel geliştirme sertifikası hazırlanamadı.'}
-    $env:ConnectionStrings__OtoNabiz='Server=(localdb)\MSSQLLocalDB;Database=OtoNabizDemo;Integrated Security=true;TrustServerCertificate=true'
+    & (Join-Path $PSScriptRoot 'Set-LocalConnection.ps1') -SqlServer $SqlServer -Database $Database
     $env:Bootstrap__UserName='yonetici'
     $password=Read-Host 'İlk kurulum yönetici parolası (en az 10 karakter, büyük/küçük harf, rakam, simge)' -AsSecureString
     $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($password)
     try{$env:Bootstrap__Password=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)}finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)}
     $arguments=@('run','--project','src/OtoNabiz.Api','--no-build','--no-launch-profile','--','--initialize')
     if($SeedDemo){$arguments+='--seed-demo'}
-    if($DemoAdmin){$arguments+='--demo-admin'}
     & dotnet @arguments
     if($LASTEXITCODE -ne 0){throw 'Veritabanı kurulamadı.'}
     Remove-Item Env:Bootstrap__Password -ErrorAction SilentlyContinue
