@@ -65,6 +65,7 @@ internal static class FormShots
         Dialog("Düzenle", "Musteri-duzenle");
         Press("Yeni müşteri");
         Press("Kaydet");
+        Shoot("Uyari-mesaji");
         Close(); // uyarı mesajı
         Shoot("Musteri-dogrulama");
         Close();

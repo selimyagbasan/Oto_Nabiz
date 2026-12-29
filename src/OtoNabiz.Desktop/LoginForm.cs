@@ -6,6 +6,7 @@ namespace OtoNabiz.Desktop;
 public sealed class LoginForm : Form
 {
     const int ContentWidth = 384;
+    const int CardPadding = 32;
     readonly ApiClient api;
     readonly Backdrop backdrop = new() { Dock = DockStyle.Fill };
     readonly Surface card = new()
@@ -13,7 +14,7 @@ public sealed class LoginForm : Form
         AutoSize = true,
         AutoSizeMode = AutoSizeMode.GrowAndShrink,
         BackColor = Color.White,
-        Padding = new Padding(32)
+        Padding = new Padding(CardPadding)
     };
     readonly FlowLayoutPanel flow = new()
     {
@@ -21,6 +22,7 @@ public sealed class LoginForm : Form
         AutoSizeMode = AutoSizeMode.GrowAndShrink,
         FlowDirection = FlowDirection.TopDown,
         WrapContents = false,
+        Location = new Point(CardPadding, CardPadding), // Panel iç boşluğu yerleştirilmemiş denetimi kaydırmaz
         BackColor = Color.White
     };
     readonly FieldBox user = new("\uE77B", "ör. ahmet.yilmaz", false);
@@ -50,10 +52,11 @@ public sealed class LoginForm : Form
         AutoSize = false,
         Width = ContentWidth,
         Padding = new Padding(12, 8, 12, 8),
+        TextAlign = ContentAlignment.MiddleCenter,
         Font = new Font("Segoe UI", 9f),
         AccessibleRole = AccessibleRole.Alert
     };
-    readonly PrimaryButton submit = new() { Text = "Giriş yap" };
+    readonly DevExpress.XtraEditors.SimpleButton submit = Ui.Classic(new() { Text = "Giriş yap", Height = 44, Font = new Font("Segoe UI Semibold", 10f) });
     bool busy;
 
     public LoginForm(ApiClient api)
@@ -92,7 +95,7 @@ public sealed class LoginForm : Form
     {
         var logo = LoginAssets.Load("logo");
         if (logo != null)
-            Add(new PictureBox { Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Height = 56, Width = Math.Min(ContentWidth, logo.Width * 56 / Math.Max(1, logo.Height)) }, 4);
+            Add(new PictureBox { Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Height = 56, Width = ContentWidth }, 4);
         else
             Add(Paragraph("OtoNabız", new Font("Segoe UI", 22f, FontStyle.Bold), LoginTheme.Primary), 0);
         Add(Paragraph("Tamirhane Takip Sistemi", new Font("Segoe UI", 8.5f), LoginTheme.TextMuted), 24);
@@ -133,8 +136,17 @@ public sealed class LoginForm : Form
         }
     }
 
-    static Label Paragraph(string text, Font font, Color color) =>
-        new() { Text = text, AutoSize = true, MaximumSize = new Size(ContentWidth, 0), Font = font, ForeColor = color };
+    /// <summary>Kart genişliğinde, ortalanmış metin.</summary>
+    static Label Paragraph(string text, Font font, Color color) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        MinimumSize = new Size(ContentWidth, 0),
+        MaximumSize = new Size(ContentWidth, 0),
+        TextAlign = ContentAlignment.TopCenter,
+        Font = font,
+        ForeColor = color
+    };
 
     void Add(Control control, int bottom)
     {
@@ -208,7 +220,6 @@ static class LoginTheme
 {
     public static readonly Color Primary = ColorTranslator.FromHtml("#022448");
     public static readonly Color PrimaryHover = ColorTranslator.FromHtml("#1E3A5F");
-    public static readonly Color PrimaryDown = ColorTranslator.FromHtml("#011830");
     public static readonly Color Text = ColorTranslator.FromHtml("#1A1C1E");
     public static readonly Color TextMuted = ColorTranslator.FromHtml("#43474E");
     public static readonly Color Outline = ColorTranslator.FromHtml("#74777F");
@@ -456,59 +467,5 @@ sealed class FieldBox : Panel
         using var path = Shapes.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 8);
         using var pen = new Pen(focused ? LoginTheme.Primary : LoginTheme.OutlineVariant, focused ? 1.6f : 1f);
         g.DrawPath(pen, path);
-    }
-}
-
-/// <summary>Yuvarlak kenarlı birincil düğme (üzerine gelme / basılı / devre dışı durumlarıyla).</summary>
-sealed class PrimaryButton : Control
-{
-    const TextFormatFlags CenteredText = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
-        | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
-
-    bool hover;
-    bool down;
-
-    public PrimaryButton()
-    {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-            | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.StandardClick, true);
-        Height = 44;
-        TabStop = true;
-        Cursor = Cursors.Hand;
-        Font = new Font("Segoe UI Semibold", 10f);
-    }
-
-    protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
-    protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
-    protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
-    protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
-    protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
-    protected override bool IsInputKey(Keys keyData) => keyData == Keys.Space || base.IsInputKey(keyData);
-
-    protected override void OnKeyUp(KeyEventArgs e)
-    {
-        if (e.KeyCode == Keys.Space && Enabled) OnClick(EventArgs.Empty);
-        base.OnKeyUp(e);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Parent?.BackColor ?? Color.White);
-
-        var back = !Enabled ? LoginTheme.OutlineVariant : down ? LoginTheme.PrimaryDown : hover ? LoginTheme.PrimaryHover : LoginTheme.Primary;
-        using var path = Shapes.Round(new RectangleF(0, 0, Width - 1, Height - 1), 8);
-        using var fill = new SolidBrush(back);
-        g.FillPath(fill, path);
-
-        if (Focused && Enabled)
-        {
-            using var ring = new Pen(Color.FromArgb(150, Color.White), 1.5f) { DashStyle = DashStyle.Dot };
-            using var inner = Shapes.Round(new RectangleF(3, 3, Width - 7, Height - 7), 6);
-            g.DrawPath(ring, inner);
-        }
-        TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? Color.White : LoginTheme.Outline, CenteredText);
     }
 }

@@ -22,7 +22,7 @@ public sealed class EditDialog : XtraForm
     private readonly Dictionary<string, BaseEdit> fields = [];
     private readonly LayoutControl layout = new() { Dock = DockStyle.Fill };
     private readonly DXValidationProvider validator = new() { ValidationMode = ValidationMode.Manual };
-    private readonly SimpleButton save = new() { Text = "Kaydet", Width = 125, Height = 36 };
+    private readonly SimpleButton save = Ui.Classic(new() { Text = "Kaydet", Width = 125, Height = 36 });
     private int contentHeight;
 
     public EditDialog(string title)
@@ -48,7 +48,7 @@ public sealed class EditDialog : XtraForm
     private FlowLayoutPanel CreateFooter()
     {
         var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 64, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(16) };
-        var cancel = new SimpleButton { Text = "Vazgeç", DialogResult = DialogResult.Cancel, Width = 100, Height = 36 };
+        var cancel = Ui.Classic(new() { Text = "Vazgeç", DialogResult = DialogResult.Cancel, Width = 100, Height = 36 });
         footer.Controls.Add(save);
         footer.Controls.Add(cancel);
         CancelButton = cancel;

@@ -1,3 +1,4 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraEditors;
 
@@ -16,10 +17,34 @@ public static class Ui
     };
 
     public static void Error(Exception ex) =>
-        XtraMessageBox.Show(ex.Message, AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        ShowMessage(ex.Message, MessageBoxIcon.Warning, DialogResult.OK);
 
     public static bool Confirm(string message) =>
-        XtraMessageBox.Show(message, AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        ShowMessage(message, MessageBoxIcon.Question, DialogResult.Yes, DialogResult.No) == DialogResult.Yes;
+
+    /// <summary>Mesaj kutusunun düğmeleri de uygulamadaki klasik düğmelerle aynı görünür.</summary>
+    private static DialogResult ShowMessage(string message, MessageBoxIcon icon, params DialogResult[] buttons)
+    {
+        var args = new XtraMessageBoxArgs { Caption = AppName, Text = message, Buttons = buttons, Icon = StockIcon(icon) };
+        args.Showing += (_, e) =>
+        {
+            foreach (var result in buttons) Classic(e.Buttons[result]);
+        };
+        return XtraMessageBox.Show(args);
+    }
+
+    private static Icon StockIcon(MessageBoxIcon icon) =>
+        icon == MessageBoxIcon.Question ? SystemIcons.Question : SystemIcons.Warning;
+
+    /// <summary>Düğmeye klasik Windows görünümü verir: gri zemin, düz köşe, kabartmalı kenar.</summary>
+    public static SimpleButton Classic(SimpleButton button)
+    {
+        button.LookAndFeel.UseDefaultLookAndFeel = false;
+        button.LookAndFeel.SetStyle(LookAndFeelStyle.Style3D, useWindowsXPTheme: false, useDefaultLookAndFeel: false);
+        button.Appearance.BackColor = SystemColors.Control;
+        button.Appearance.ForeColor = SystemColors.ControlText;
+        return button;
+    }
 
     /// <summary>Sağ altta kısa süreli başarı bildirimi gösterir (DevExpress AlertControl).</summary>
     public static void Notify(string message)
@@ -38,7 +63,7 @@ public static class Ui
     /// <summary>SVG simgeli, çalışırken kendini kilitleyen (çift tıklamaya karşı) düğme.</summary>
     public static SimpleButton Button(string text, string? icon, Func<Task> action)
     {
-        var button = new SimpleButton { Text = text, AutoSize = true, Height = 36, Margin = new Padding(4) };
+        var button = Classic(new SimpleButton { Text = text, AutoSize = true, Height = 36, Margin = new Padding(4), Padding = new Padding(6, 0, 6, 0) });
         if (icon != null)
         {
             button.ImageOptions.SvgImage = Icons.Get(icon);

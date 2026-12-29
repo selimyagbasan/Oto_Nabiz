@@ -18,7 +18,7 @@ public sealed class OrderForm : XtraForm
         this.api = api;
         this.id = id;
         Text = $"Servis #{id}";
-        Width = 1150;
+        Width = 1280;
         Height = 720;
         StartPosition = FormStartPosition.CenterParent;
 
