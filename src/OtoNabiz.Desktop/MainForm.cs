@@ -1,3 +1,4 @@
+using DevExpress.Utils.Drawing;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 using OtoNabiz.Contracts;
@@ -10,6 +11,8 @@ namespace OtoNabiz.Desktop;
 /// </summary>
 public sealed class MainForm : XtraForm
 {
+    private const int MenuButtonHeight = 44;
+    private const int MenuButtonGap = 2;
     private readonly IApiClient api;
     /// <summary>Sayfaların yerleştiği alan; kenar boşluklarında tamirhane arka planı görünür.</summary>
     private readonly BackdropPanel content = new() { Dock = DockStyle.Fill, Padding = new Padding(12) };
@@ -72,16 +75,30 @@ public sealed class MainForm : XtraForm
         var group = new AccordionControlElement(ElementStyle.Group) { Text = "OtoNabız", Expanded = true };
         foreach (var item in items)
         {
-            var element = new AccordionControlElement(ElementStyle.Item) { Text = item.Caption, Tag = item };
+            var element = new AccordionControlElement(ElementStyle.Item) { Text = item.Caption, Tag = item, Height = MenuButtonHeight };
             element.ImageOptions.SvgImage = Icons.Get(item.Icon);
             element.ImageOptions.SvgImageSize = new Size(22, 22);
             group.Elements.Add(element);
         }
         menu.Elements.Add(group);
+        menu.CustomDrawElement += DrawMenuButton;
         menu.ElementClick += async (_, e) =>
         {
             if (e.Element.Tag is NavItem item) await Ui.Run(() => Activate(item));
         };
+    }
+
+    /// <summary>Menü öğesini klasik düğme gibi çizer; açık ekranın düğmesi basılı görünür.</summary>
+    private void DrawMenuButton(object sender, CustomDrawElementEventArgs e)
+    {
+        if (e.Element.Style != ElementStyle.Item) return;
+        var bounds = Rectangle.Inflate(e.ObjectInfo.HeaderBounds, -MenuButtonGap, -MenuButtonGap);
+        var pressed = e.Element == menu.SelectedElement || e.ObjectInfo.State.HasFlag(ObjectState.Pressed);
+        e.Cache.FillRectangle(pressed ? SystemColors.ControlLight : SystemColors.Control, bounds);
+        ControlPaint.DrawBorder3D(e.Graphics, bounds, pressed ? Border3DStyle.Sunken : Border3DStyle.Raised);
+        e.DrawImage();
+        e.DrawText();
+        e.Handled = true;
     }
 
     private Control CreateStatusBar()
@@ -113,6 +130,7 @@ public sealed class MainForm : XtraForm
             await item.Command();
             return;
         }
+        menu.SelectedElement = menu.GetElements().FirstOrDefault(x => ReferenceEquals(x.Tag, item));
         var page = item.Page!();
         ShowPage((Control)page);
         Text = $"OtoNabız | {page.Caption}";
