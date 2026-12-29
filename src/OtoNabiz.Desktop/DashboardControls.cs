@@ -8,6 +8,7 @@ public static class DashTheme
     public static readonly Color Page = Color.FromArgb(244, 245, 247);
     public static readonly Color Card = Color.White;
     public static readonly Color Border = Color.FromArgb(228, 228, 231);
+    public static readonly Color Outline = Color.FromArgb(190, 194, 202);
     public static readonly Color Text = Color.FromArgb(24, 24, 27);
     public static readonly Color Muted = Color.FromArgb(113, 113, 122);
     public static readonly Color Brand = Color.FromArgb(30, 58, 95);
@@ -23,6 +24,10 @@ public static class DashTheme
     public static readonly Font Medium = new("Segoe UI Semibold", 16f);
 
     public const int Radius = 10;
+
+    /// <summary>İki rengin karışımı: 0 ilk renk, 1 ikinci renk.</summary>
+    public static Color Mix(Color a, Color b, float amount) => Color.FromArgb(
+        (int)(a.R + (b.R - a.R) * amount), (int)(a.G + (b.G - a.G) * amount), (int)(a.B + (b.B - a.B) * amount));
 
     public static GraphicsPath Rounded(RectangleF r, float radius)
     {

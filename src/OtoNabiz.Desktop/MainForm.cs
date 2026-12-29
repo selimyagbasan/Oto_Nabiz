@@ -21,6 +21,10 @@ public sealed class MainForm : XtraForm
     /// <summary>Menüyü arka plan üzerinde "yüzen" bir cam şerit gibi gösteren kapsayıcı.</summary>
     private readonly BackdropPanel menuHost = new() { Dock = DockStyle.Left, Width = 262, Padding = new Padding(12, 12, 0, 12) };
     private readonly List<NavItem> items;
+    private readonly Dictionary<AccordionControlElement, MenuFades> menuFades = [];
+    private readonly Dictionary<AccordionControlElement, Rectangle> menuBounds = [];
+
+    private sealed record MenuFades(Fade Hover, Fade Selected);
 
     /// <summary>Menü öğesi: anahtar, başlık, simge ve ekranı oluşturan fabrika metodu.</summary>
     private sealed record NavItem(string Key, string Caption, string Icon, Func<IPage>? Page, Func<Task>? Command = null);
@@ -88,18 +92,42 @@ public sealed class MainForm : XtraForm
         };
     }
 
-    /// <summary>Menü öğesini klasik düğme gibi çizer; açık ekranın düğmesi basılı görünür.</summary>
+    /// <summary>Menü öğesini oval çizer; üzerine gelme ve seçilme renkleri kısa geçişle değişir.</summary>
     private void DrawMenuButton(object sender, CustomDrawElementEventArgs e)
     {
         if (e.Element.Style != ElementStyle.Item) return;
         var bounds = Rectangle.Inflate(e.ObjectInfo.HeaderBounds, -MenuButtonGap, -MenuButtonGap);
-        var pressed = e.Element == menu.SelectedElement || e.ObjectInfo.State.HasFlag(ObjectState.Pressed);
-        e.Cache.FillRectangle(pressed ? SystemColors.ControlLight : SystemColors.Control, bounds);
-        ControlPaint.DrawBorder3D(e.Graphics, bounds, pressed ? Border3DStyle.Sunken : Border3DStyle.Raised);
+        if (!menuFades.TryGetValue(e.Element, out var fades))
+            menuFades[e.Element] = fades = new MenuFades(new Fade(() => RepaintMenuButton(e.Element)), new Fade(() => RepaintMenuButton(e.Element)));
+        menuBounds[e.Element] = bounds;
+        var state = e.ObjectInfo.State;
+        fades.Hover.To(state.HasFlag(ObjectState.Hot));
+        // Seçilen öğe hemen boyanır (tıklama anında karşılık alır); bırakılan öğe yumuşakça söner.
+        var selected = e.Element == menu.SelectedElement;
+        fades.Selected.To(selected, instant: selected);
+
+        var fill = DashTheme.Mix(DashTheme.Mix(DashTheme.Card, DashTheme.Brand, 0.08f * fades.Hover.Value), DashTheme.Brand, 0.22f * fades.Selected.Value);
+        if (!selected && state.HasFlag(ObjectState.Pressed)) fill = DashTheme.Mix(DashTheme.Card, DashTheme.Brand, 0.28f);
+        var edge = DashTheme.Mix(DashTheme.Outline, DashTheme.Brand, Math.Max(fades.Hover.Value * 0.6f, fades.Selected.Value));
+        var g = e.Graphics;
+        var saved = g.Save();
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using (var path = DashTheme.Rounded(bounds, bounds.Height / 2f))
+        using (var brush = new SolidBrush(fill))
+        using (var pen = new Pen(edge))
+        {
+            g.FillPath(brush, path);
+            g.DrawPath(pen, path);
+        }
+        g.Restore(saved);
         e.DrawImage();
         e.DrawText();
         e.Handled = true;
     }
+
+    /// <summary>Menünün tamamını değil, yalnız değişen öğenin alanını yeniler.</summary>
+    private void RepaintMenuButton(AccordionControlElement element) =>
+        menu.Invalidate(Rectangle.Inflate(menuBounds[element], MenuButtonGap, MenuButtonGap));
 
     private Control CreateStatusBar()
     {

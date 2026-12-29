@@ -12,6 +12,7 @@ internal static class Perf
     private const int Repeats = 5;
     private const int ScrollSteps = 10;
     private const int ScrollDelta = 40;
+    private const int FrameRepeats = 200;
     private const int ResizeSteps = 10;
     private const int ResizeDelta = 20;
     private static readonly string[] ApiPaths = ["customers", "vehicles", "orders", "parts"];
@@ -40,6 +41,7 @@ internal static class Perf
                     Console.WriteLine($"{page,-12} aç: {open,5} ms   yeniden çiz: {Repaint(form),6:0.0} ms   kaydır: {Scroll(form),6:0.0} ms/adım");
                 }
                 await form.Navigate("Dashboard");
+                Console.WriteLine($"Düğme karesi: {ButtonFrame(form):0.00} ms");
                 Console.WriteLine($"Boyutlandırma (Genel bakış): {Resize(form):0.0} ms/adım");
             }
             catch (Exception ex)
@@ -78,6 +80,18 @@ internal static class Perf
         panel.AutoScrollPosition = Point.Empty;
         return watch.Elapsed.TotalMilliseconds / ScrollSteps;
     }
+
+    /// <summary>Geçiş animasyonunun tek karesi: görünür düğmelerden birinin yeniden çizimi.</summary>
+    private static double ButtonFrame(Form form)
+    {
+        var button = Buttons(form).First(b => b.Visible);
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < FrameRepeats; i++) button.Refresh();
+        return watch.Elapsed.TotalMilliseconds / FrameRepeats;
+    }
+
+    private static IEnumerable<DevExpress.XtraEditors.SimpleButton> Buttons(Control root) =>
+        root.Controls.Cast<Control>().SelectMany(c => c is DevExpress.XtraEditors.SimpleButton b ? [b] : Buttons(c));
 
     private static double Resize(Form form)
     {

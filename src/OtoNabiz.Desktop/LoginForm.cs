@@ -56,7 +56,7 @@ public sealed class LoginForm : Form
         Font = new Font("Segoe UI", 9f),
         AccessibleRole = AccessibleRole.Alert
     };
-    readonly DevExpress.XtraEditors.SimpleButton submit = Ui.Classic(new() { Text = "Giriş yap", Height = 44, Font = new Font("Segoe UI Semibold", 10f) });
+    readonly DevExpress.XtraEditors.SimpleButton submit = OvalButton.Apply(new() { Text = "Giriş yap", Height = 44, Font = new Font("Segoe UI Semibold", 10f) }, primary: true);
     bool busy;
 
     public LoginForm(ApiClient api)
