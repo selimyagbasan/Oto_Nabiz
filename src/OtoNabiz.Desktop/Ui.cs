@@ -52,7 +52,7 @@ public static class Ui
     /// <summary>SVG simgeli, çalışırken kendini kilitleyen (çift tıklamaya karşı) düğme.</summary>
     public static SimpleButton Button(string text, string? icon, Func<Task> action)
     {
-        var button = OvalButton.Apply(new SimpleButton { Text = text, AutoSize = true, Height = 36, Margin = new Padding(4), Padding = new Padding(6, 0, 6, 0) });
+        var button = OvalButton.Apply(new SimpleButton { Text = text, AutoSize = true, Height = 36, Margin = new Padding(4), Padding = icon == null ? new Padding(16, 0, 16, 0) : new Padding(6, 0, 6, 0) });
         if (icon != null)
         {
             button.ImageOptions.SvgImage = Icons.Get(icon);

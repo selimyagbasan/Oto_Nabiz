@@ -21,6 +21,7 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         AppAppearance.Configure();
+        Motion.Enabled = false; // Görüntüler geçişin ortasında alınmasın; hız ölçümü animasyonu kendisi açar.
         var perf = args.Contains("--perf");
         var forms = args.Contains("--forms");
         var output = Path.GetFullPath(args.FirstOrDefault(a => !a.StartsWith("--")) ?? "docs/images");

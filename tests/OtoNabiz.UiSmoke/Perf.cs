@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
 using OtoNabiz.Desktop;
 
@@ -41,6 +42,17 @@ internal static class Perf
                     Console.WriteLine($"{page,-12} aç: {open,5} ms   yeniden çiz: {Repaint(form),6:0.0} ms   kaydır: {Scroll(form),6:0.0} ms/adım");
                 }
                 await form.Navigate("Dashboard");
+                Motion.Enabled = true;
+                var button = Buttons(form).First(b => b.Visible);
+                await Smoothness("Düğme animasyonu", () =>
+                {
+                    typeof(Control).GetMethod("OnMouseEnter", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(button, [EventArgs.Empty]);
+                    return Task.Delay(Fade.DurationMs);
+                });
+                foreach (var page in new[] { "Customers", "Orders", "Reports", "Dashboard" })
+                    await Smoothness("Sayfa geçişi " + page, () => form.Navigate(page), PageTransition.DurationMs);
+                Motion.Enabled = false;
+                Console.WriteLine($"Menü karesi: {MenuFrame(form):0.00} ms");
                 Console.WriteLine($"Düğme karesi: {ButtonFrame(form):0.00} ms");
                 Console.WriteLine($"Boyutlandırma (Genel bakış): {Resize(form):0.0} ms/adım");
             }
@@ -79,6 +91,36 @@ internal static class Perf
         }
         panel.AutoScrollPosition = Point.Empty;
         return watch.Elapsed.TotalMilliseconds / ScrollSteps;
+    }
+
+    /// <summary>
+    /// Animasyon sürerken kareler arasındaki süreleri ölçer. <paramref name="lastMs"/> verilirse yalnız son o kadar
+    /// milisaniyeye bakılır; sayfanın hazırlandığı (hareketsiz) bölüm ayrı yazılır.
+    /// </summary>
+    private static async Task Smoothness(string name, Func<Task> play, int? lastMs = null)
+    {
+        var frames = new List<double>();
+        var watch = Stopwatch.StartNew();
+        void Record() => frames.Add(watch.Elapsed.TotalMilliseconds);
+        Motion.Add(Record);
+        await play();
+        var total = watch.Elapsed.TotalMilliseconds;
+        Motion.Remove(Record);
+        var seen = frames.Where(x => lastMs == null || x >= total - lastMs).ToList();
+        var gaps = seen.Zip(seen.Skip(1), (a, b) => b - a).ToList();
+        Console.WriteLine($"{name}: {seen.Count} kare, ortalama {gaps.Average():0.0} ms, en uzun {gaps.Max():0.0} ms, toplam {total:0} ms");
+    }
+
+    private static double MenuFrame(Form form)
+    {
+        var menu = form.Controls.Cast<Control>().SelectMany(c => c.Controls.OfType<DevExpress.XtraBars.Navigation.AccordionControl>()).First();
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < FrameRepeats; i++)
+        {
+            menu.Invalidate(new Rectangle(20, 160, 210, 54));
+            menu.Update();
+        }
+        return watch.Elapsed.TotalMilliseconds / FrameRepeats;
     }
 
     /// <summary>Geçiş animasyonunun tek karesi: görünür düğmelerden birinin yeniden çizimi.</summary>

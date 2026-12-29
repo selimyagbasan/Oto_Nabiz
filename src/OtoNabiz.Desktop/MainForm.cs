@@ -13,6 +13,9 @@ public sealed class MainForm : XtraForm
 {
     private const int MenuButtonHeight = 44;
     private const int MenuButtonGap = 2;
+    private const int MenuContentLeft = 18;
+    private const int MaxWaitForDataMs = 350;
+    private static readonly Size MenuIconSize = new(22, 22);
     private readonly IApiClient api;
     /// <summary>Sayfaların yerleştiği alan; kenar boşluklarında tamirhane arka planı görünür.</summary>
     private readonly BackdropPanel content = new() { Dock = DockStyle.Fill, Padding = new Padding(12) };
@@ -21,10 +24,9 @@ public sealed class MainForm : XtraForm
     /// <summary>Menüyü arka plan üzerinde "yüzen" bir cam şerit gibi gösteren kapsayıcı.</summary>
     private readonly BackdropPanel menuHost = new() { Dock = DockStyle.Left, Width = 262, Padding = new Padding(12, 12, 0, 12) };
     private readonly List<NavItem> items;
-    private readonly Dictionary<AccordionControlElement, MenuFades> menuFades = [];
+    private readonly Dictionary<AccordionControlElement, Fade> menuFades = [];
     private readonly Dictionary<AccordionControlElement, Rectangle> menuBounds = [];
-
-    private sealed record MenuFades(Fade Hover, Fade Selected);
+    private PageTransition? transition;
 
     /// <summary>Menü öğesi: anahtar, başlık, simge ve ekranı oluşturan fabrika metodu.</summary>
     private sealed record NavItem(string Key, string Caption, string Icon, Func<IPage>? Page, Func<Task>? Command = null);
@@ -81,7 +83,7 @@ public sealed class MainForm : XtraForm
         {
             var element = new AccordionControlElement(ElementStyle.Item) { Text = item.Caption, Tag = item, Height = MenuButtonHeight };
             element.ImageOptions.SvgImage = Icons.Get(item.Icon);
-            element.ImageOptions.SvgImageSize = new Size(22, 22);
+            element.ImageOptions.SvgImageSize = MenuIconSize;
             group.Elements.Add(element);
         }
         menu.Elements.Add(group);
@@ -92,42 +94,32 @@ public sealed class MainForm : XtraForm
         };
     }
 
-    /// <summary>Menü öğesini oval çizer; üzerine gelme ve seçilme renkleri kısa geçişle değişir.</summary>
+    /// <summary>Menü öğesini düğmelerle aynı etkiyle çizer; açık ekranın öğesi renkli zeminle ayrılır.</summary>
     private void DrawMenuButton(object sender, CustomDrawElementEventArgs e)
     {
-        if (e.Element.Style != ElementStyle.Item) return;
+        if (e.Element.Tag is not NavItem item) return;
         var bounds = Rectangle.Inflate(e.ObjectInfo.HeaderBounds, -MenuButtonGap, -MenuButtonGap);
-        if (!menuFades.TryGetValue(e.Element, out var fades))
-            menuFades[e.Element] = fades = new MenuFades(new Fade(() => RepaintMenuButton(e.Element)), new Fade(() => RepaintMenuButton(e.Element)));
         menuBounds[e.Element] = bounds;
-        var state = e.ObjectInfo.State;
-        fades.Hover.To(state.HasFlag(ObjectState.Hot));
-        // Seçilen öğe hemen boyanır (tıklama anında karşılık alır); bırakılan öğe yumuşakça söner.
-        var selected = e.Element == menu.SelectedElement;
-        fades.Selected.To(selected, instant: selected);
+        if (!menuFades.TryGetValue(e.Element, out var hover))
+            menuFades[e.Element] = hover = new Fade(() => RepaintMenuButton(e.Element));
+        hover.To(e.ObjectInfo.State.HasFlag(ObjectState.Hot));
 
-        var fill = DashTheme.Mix(DashTheme.Mix(DashTheme.Card, DashTheme.Brand, 0.08f * fades.Hover.Value), DashTheme.Brand, 0.22f * fades.Selected.Value);
-        if (!selected && state.HasFlag(ObjectState.Pressed)) fill = DashTheme.Mix(DashTheme.Card, DashTheme.Brand, 0.28f);
-        var edge = DashTheme.Mix(DashTheme.Outline, DashTheme.Brand, Math.Max(fades.Hover.Value * 0.6f, fades.Selected.Value));
-        var g = e.Graphics;
-        var saved = g.Save();
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        using (var path = DashTheme.Rounded(bounds, bounds.Height / 2f))
-        using (var brush = new SolidBrush(fill))
-        using (var pen = new Pen(edge))
-        {
-            g.FillPath(brush, path);
-            g.DrawPath(pen, path);
-        }
-        g.Restore(saved);
-        e.DrawImage();
-        e.DrawText();
+        var selected = e.Element == menu.SelectedElement;
+        var colors = new HoverColors(
+            selected ? DashTheme.Mix(DashTheme.Card, DashTheme.Brand, 0.22f) : DashTheme.Card,
+            selected ? DashTheme.Brand : DashTheme.Outline, DashTheme.Text, DashTheme.Brand);
+        HoverArt.Draw(e.Graphics, bounds, item.Caption, DevExpress.Utils.AppearanceObject.DefaultFont,
+            Icons.Get(item.Icon) is { } svg ? HoverArt.Icon(svg, MenuIconSize) : null, colors, hover.Value, MenuContentLeft);
         e.Handled = true;
     }
 
     /// <summary>Menünün tamamını değil, yalnız değişen öğenin alanını yeniler.</summary>
-    private void RepaintMenuButton(AccordionControlElement element) =>
+    private void RepaintMenuButton(AccordionControlElement element)
+    {
+        if (menu.IsDisposed) return;
         menu.Invalidate(Rectangle.Inflate(menuBounds[element], MenuButtonGap, MenuButtonGap));
+        menu.Update();
+    }
 
     private Control CreateStatusBar()
     {
@@ -159,18 +151,30 @@ public sealed class MainForm : XtraForm
             return;
         }
         menu.SelectedElement = menu.GetElements().FirstOrDefault(x => ReferenceEquals(x.Tag, item));
+        menu.Update(); // Seçim, sayfa hazırlanmadan önce görünür.
+        transition?.Dispose();
+        var current = content.Controls.Cast<Control>().FirstOrDefault();
+        using var cover = Motion.Enabled && Visible && current != null ? PageTransition.Cover(content, current) : null;
+        transition = cover;
+
         var page = item.Page!();
         ShowPage((Control)page);
         Text = $"OtoNabız | {page.Caption}";
-        await page.LoadAsync();
+        var load = page.LoadAsync();
+        if (cover != null)
+        {
+            // Veri çabuk gelirse sayfa dolu olarak kayar; gelmezse geçiş bekletilmez.
+            await Task.WhenAny(load, Task.Delay(MaxWaitForDataMs));
+            await cover.Reveal((Control)page);
+        }
+        await load;
     }
 
     private void ShowPage(Control control)
     {
         // Eski sayfayı kaldırıp yenisini eklerken ara yerleşim ve boyamaları tek seferde yap.
         content.SuspendLayout();
-        foreach (var old in content.Controls.Cast<Control>().ToArray()) old.Dispose();
-        content.Controls.Clear();
+        foreach (var old in content.Controls.Cast<Control>().Where(x => x is not PageTransition).ToArray()) old.Dispose();
         content.Controls.Add(control);
         content.ResumeLayout(true);
     }
