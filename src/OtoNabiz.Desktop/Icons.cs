@@ -10,16 +10,16 @@ internal static class Icons
     private const string Ib = "svgimages/icon%20builder/";
     private const string Oi = "svgimages/outlook%20inspired/";
 
-    public const string Dashboard = Bo + "bo_dashboard.svg";
-    public const string Customers = Oi + "customers.svg";
-    public const string Car = Ib + "travel_car.svg";
-    public const string Order = Bo + "bo_order.svg";
-    public const string Part = Ib + "shopping_box.svg";
-    public const string Calendar = Ib + "actions_calendar.svg";
-    public const string Report = Ib + "business_barchart.svg";
-    public const string Assistant = Ib + "actions_comment.svg";
-    public const string Employees = Oi + "employees.svg";
-    public const string Logout = Oi + "close.svg";
+    public const string Dashboard = "svgimages/dashboards/gauges.svg";
+    public const string Customers = Bo + "bo_contact.svg";
+    public const string Car = Oi + "driving.svg";
+    public const string Order = "svgimages/setup/pagesetup.svg";
+    public const string Part = Bo + "bo_product_group.svg";
+    public const string Calendar = Bo + "bo_scheduler.svg";
+    public const string Report = Ib + "business_report.svg";
+    public const string Assistant = Ib + "actions_question.svg";
+    public const string Employees = Bo + "bo_user.svg";
+    public const string Logout = "svgimages/xaf/action_exit.svg";
 
     public const string Add = Ib + "actions_add.svg";
     public const string Edit = Ib + "actions_edit.svg";
