@@ -127,7 +127,7 @@ Araç asistanı, seçilen otomobilin belirli tarih aralığındaki servis kayıt
 
 ## 9. Testler ve sonuç
 
-`dotnet test tests/OtoNabiz.Tests` ile **36 otomatik test** geçici SQL Server veritabanlarında çalışır ve tamamı başarılıdır. Testler; iş akışını, rol denetimini, stok tutarlılığını, fiyat geçmişini, plaka/ad doğrulamasını, servis durum geçişlerini, çevrimdışı asistanı, yedeğe geçişi ve yedekten geri yüklemeyi kapsar. Ayrıntılar [doğrulama belgesindedir](DOGRULAMA.md).
+`dotnet test tests/OtoNabiz.Tests` ile **42 otomatik test** geçici SQL Server veritabanlarında çalışır ve tamamı başarılıdır. Testler; iş akışını, rol denetimini, stok tutarlılığını, fiyat geçmişini, plaka/ad doğrulamasını, servis durum geçişlerini, çevrimdışı asistanı, yedeğe geçişi ve yedekten geri yüklemeyi kapsar. Ayrıntılar [doğrulama belgesindedir](DOGRULAMA.md).
 
 Sonuç olarak föydeki beklentiler karşılanmıştır: C# WinForms + DevExpress arayüz, Access dışı ilişkisel veritabanı (SQL Server), tüm ana kayıtlar için CRUD, nesne tabanlı tasarım, yapay zekâ entegrasyonu ve GitHub üzerinde sürüm kontrolü.
 

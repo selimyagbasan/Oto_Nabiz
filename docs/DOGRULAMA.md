@@ -6,7 +6,7 @@ Tarih: 13 Aralık 2026 (sürüm 1.1.0). Kontroller bu geliştirme bilgisayarınd
 
 - Tüm çözüm (API, Core, Data, Contracts, Desktop, Launcher, testler) sıfır hata ve sıfır uyarıyla derlendi.
 - Gerçek yerel HTTPS sunucusu başlatıldı; yönetici girişi ve ana sayfa isteği ağ üzerinden doğrulandı; masaüstü giriş ekranı açıldı.
-- 36 otomatik test başarılı: 0 başarısız, 0 atlanan (birim testleri: plaka/ad doğrulaması, birim kontrolü, servis durum geçişleri, çevrimdışı asistan, yedeğe geçiş).
+- 42 otomatik test başarılı: 0 başarısız, 0 atlanan (birim testleri: plaka/ad doğrulaması, birim kontrolü, servis durum geçişleri, çevrimdışı asistan, yedeğe geçiş).
 - EF Core modelinde bekleyen değişiklik yok: testler migration ile kurulan veritabanında çalışır.
 - Testler gerçek SQL Server LocalDB üzerinde geçici, ayrı veritabanlarında çalıştı.
 - İki paralel istemcinin son parçayı tüketme yarışı: bir başarı, bir stok çakışması.

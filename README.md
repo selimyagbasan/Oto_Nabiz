@@ -95,7 +95,7 @@ Raporlarda servis toplamı servis tarihine, tahsilat toplamı mevcut `PaidAt` ta
 
 ## Test ve dağıtım
 
-`dotnet test tests/OtoNabiz.Tests` (36 test) geçici `OtoNabizTest_*` SQL veritabanında çalışır ve yalnız kendi veritabanını sonunda siler. Varsayılan SQL LocalDB; farklı bir SQL Server için `OTONABIZ_TEST_SERVER` ayarlanabilir (Windows kimlik doğrulaması). LocalDB'ye erişebilen kullanıcı hesabından çalıştırın.
+`dotnet test tests/OtoNabiz.Tests` (42 test) geçici `OtoNabizTest_*` SQL veritabanında çalışır ve yalnız kendi veritabanını sonunda siler. Varsayılan SQL LocalDB; farklı bir SQL Server için `OTONABIZ_TEST_SERVER` ayarlanabilir (Windows kimlik doğrulaması). LocalDB'ye erişebilen kullanıcı hesabından çalıştırın.
 
 `dotnet run --project tests/OtoNabiz.UiSmoke -- docs/images` gerçek DevExpress ekranlarını test API'si ve SQL verisiyle açıp PNG oluşturur; ekranları masaüstü dışında konumlandırır. Canlı iki bilgisayar veya canlı AI bağlantısı testi yerine geçmez.
 
