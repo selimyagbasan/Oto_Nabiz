@@ -4,6 +4,13 @@
 
 `Start-LocalDemo.ps1` tek bilgisayarlık LocalDB demosudur. Gerçek yerel ağ kullanımında SQL Server Express ve sürekli açık kalan ana bilgisayar kullanılır. İstemciler yalnız API'ye bağlanır; SQL ağ portu açılması gerekmez.
 
+## Tek bilgisayara setup ile kurulum
+
+1. .NET 10 ASP.NET Core Runtime ile Desktop Runtime ve SQL Server LocalDB kurulu olmalıdır (Visual Studio ile birlikte gelir).
+2. `https://localhost` sertifikasına güvenilmiyorsa bir kez `dotnet dev-certs https --trust` çalıştırın (.NET SDK gerekir).
+3. `OtoNabizKurulum_v1.1.0.exe` dosyasını çalıştırın. Setup, LocalDB bağlantısını `server/appsettings.local.json` dosyasına yazar; dosya varsa dokunmaz.
+4. Uygulamayı açın. Veritabanı yoksa **İlk kurulum** penceresi `yonetici` hesabının parolasını sorar ve veritabanını oluşturur. İstenirse örnek kayıtlar da eklenir. Var olan veritabanı değişmez.
+
 ## Ana bilgisayar
 
 1. Windows'a .NET 10 ASP.NET Core Runtime ve SQL Server Express kurun. SQL veritabanını aynı bilgisayarda tutun.

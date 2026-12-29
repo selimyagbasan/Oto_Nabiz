@@ -22,7 +22,8 @@ internal static class Program
     {
         try
         {
-            return Run(args).GetAwaiter().GetResult();
+            ApplicationConfiguration.Initialize();
+            return PrepareDatabase() ? Run(args).GetAwaiter().GetResult() : 0;
         }
         catch (Exception ex)
         {
@@ -31,10 +32,22 @@ internal static class Program
         }
     }
 
+    static string ServerAddress =>
+        (Environment.GetEnvironmentVariable("OTONABIZ_SERVER") ?? DefaultServer).Trim().TrimEnd('/');
+
+    /// <summary>Sunucu çalışmıyorsa veritabanını denetler, gerekirse ilk kurulum penceresini açar. Vazgeçilirse false.</summary>
+    static bool PrepareDatabase()
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        if (Healthy(http, ServerAddress).GetAwaiter().GetResult()) return true;
+        var serverExe = Find("server", "OtoNabiz.Api.exe");
+        return serverExe == null || FirstRun.Ensure(serverExe); // Eksik paketi Run bildirir.
+    }
+
     static async Task<int> Run(string[] args)
     {
         var keepServer = args.Contains("--keep-server");
-        var server = (Environment.GetEnvironmentVariable("OTONABIZ_SERVER") ?? DefaultServer).Trim().TrimEnd('/');
+        var server = ServerAddress;
         var serverExe = Find("server", "OtoNabiz.Api.exe");
         var desktopExe = Find("desktop", "OtoNabiz.Desktop.exe");
         if (serverExe == null || desktopExe == null)

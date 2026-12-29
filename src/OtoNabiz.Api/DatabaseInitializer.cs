@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using OtoNabiz.Data;
 
 namespace OtoNabiz.Api;
@@ -29,6 +31,14 @@ public static class DatabaseInitializer
         if (args.Contains("--demo-records"))
             Console.WriteLine(await DemoRecords.Run(db) ? "Örnek kayıtlar eklendi." : "Örnek kayıtlar zaten var; değişiklik yapılmadı.");
         Console.WriteLine("Veritabanı ve ilk yönetici hazır.");
+    }
+
+    /// <summary>Veritabanı, tablolar veya ilk kullanıcı yoksa true. SQL Server'a ulaşılamazsa hata fırlatır.</summary>
+    public static async Task<bool> NeedsSetup(AppDbContext db)
+    {
+        if (!await db.GetService<IRelationalDatabaseCreator>().ExistsAsync()) return true;
+        if (!(await db.Database.GetAppliedMigrationsAsync()).Any()) return true;
+        return !await db.Users.AnyAsync();
     }
 
     private static async Task CreateFirstAdmin(UserManager<AppUser> users, IConfiguration config)

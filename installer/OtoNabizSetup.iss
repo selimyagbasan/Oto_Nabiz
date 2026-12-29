@@ -101,6 +101,24 @@ begin
   end;
 end;
 
+// Veritabanı bağlantısını sunucunun yanına yazar. Var olan ayar dosyasına dokunmaz.
+procedure WriteConnectionSettings();
+var
+  Path, Connection: String;
+begin
+  Path := ExpandConstant('{app}\server\appsettings.local.json');
+  if FileExists(Path) then Exit;
+  Connection := 'Data Source=(localdb)\\MSSQLLocalDB;' + 'Initial Catalog=OtoNabizDemo;' +
+    'Integrated Security=true;' + 'TrustServerCertificate=true';
+  if not SaveStringToFile(Path, '{"ConnectionStrings":{"OtoNabiz":"' + Connection + '"}}', False) then
+    MsgBox('Veritabanı ayarı yazılamadı: ' + Path, mbError, MB_OK);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then WriteConnectionSettings();
+end;
+
 // Kaldırma öncesi çalışan sunucuyu durdur
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var

@@ -30,15 +30,9 @@ builder.Services.AddControllers();
 AddRateLimits(builder.Services);
 
 var app = builder.Build();
-if (args.Contains("--initialize"))
+if (await SetupCommands.TryRun(app.Services, builder.Configuration, args) is { } exitCode)
 {
-    await DatabaseInitializer.Run(app.Services, builder.Configuration, args);
-    return;
-}
-
-if (args.Contains("--reset-password"))
-{
-    await DatabaseInitializer.ResetPassword(app.Services, builder.Configuration);
+    Environment.ExitCode = exitCode;
     return;
 }
 
