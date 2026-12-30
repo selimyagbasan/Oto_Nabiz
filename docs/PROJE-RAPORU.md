@@ -4,7 +4,7 @@
 **Proje:** OtoNabız — Araç Sağlık, Bakım ve Servis Takip Sistemi  
 **Öğrenci:** Selim Yağbasan  
 **Öğrenci numarası:** 250541111  
-**Belge tarihi:** 4 Aralık 2026  
+**Belge tarihi:** 30 Aralık 2026  
 **Sürüm:** 1.1.0  
 **Kaynak kodu:** [GitHub — selimyagbasan/Oto_Nabiz](https://github.com/selimyagbasan/Oto_Nabiz)
 
