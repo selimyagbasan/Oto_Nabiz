@@ -47,7 +47,7 @@ Bu bilgisayarda ilk kurulum ve yayınlama tamamlandıysa `./scripts/Open-Demo.ps
 
 ## DevExpress arayüzü
 
-- **Buzlu cam teması:** bulanık tamirhane arka planı (`Assets/workshop_bg.jpg`, `scripts/New-Backdrop.ps1`) üzerinde yarı saydam kartlar (`Glass.cs`).
+- **Sade açık tema:** düz beyaz arka plan üzerinde çok hafif gri kart ve tablolar (`Glass.cs`).
 - **AccordionControl** menü (SVG simgeler, Türkçe arama kutusu), **XtraForm** pencereler ve WXI teması.
 - **GridControl**: gruplama alanı, arama satırı, alt toplam (kayıt sayısı / tutar), koşullu renklendirme (kritik stok, zamanı gelen bakım, ödenmemiş servis), Excel/PDF aktarma ve şeritli baskı önizleme.
 - **LayoutControl + DXValidationProvider** ile düzenleme pencereleri ve alan doğrulaması.

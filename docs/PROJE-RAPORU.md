@@ -64,9 +64,9 @@ Simge, logoyla aynı görsel dili kullanır: lacivert zemin, servisi temsil eden
 
 ![Uygulama simgesi](images/AppIcon.png)
 
-### Buzlu cam görünümü
+### Renk ve yüzeyler
 
-Ana pencere, arkasında tamirhanenin yalnızca sezildiği bulanık bir görsel üzerinde yarı saydam "buzlu cam" kartlarla tasarlanmıştır. WinForms'ta canlı bulanıklaştırma olmadığından görsel (`scripts/New-Backdrop.ps1` ile kodla çizilip bulanıklaştırılan garaj kapısı, araç lifti, alet panosu ve takım dolabı sahnesi) önceden hazırlanır; her kart, formdaki konumuna denk gelen görsel parçasını çizip üzerine yarı saydam beyaz katman ekler (`Glass`, `BackdropPanel`, `GlassFillPanel`). Böylece görsel sabit kalır, kaydırma sırasında kartlar onun üzerinde kayar. DevExpress tablo ve grafikleri cam renginin ortalamasıyla boyanarak kartlarla bütünleşir; diyalog pencereleri okunabilirlik için normal temada kalır.
+Ana pencerenin arka planı düz beyazdır. Menü, kart, tablo ve grafikler griye çok hafif kaymış beyaz yüzeylerde durur; böylece içerik zeminden ayrılır. Renkler tek yerde, `Glass` sınıfında tanımlıdır (`BackdropPanel`, `GlassFillPanel` ve `GridStyle` buradan okur). Diyalog pencereleri normal temada kalır.
 
 ## 6. Uygulama ekranları
 
@@ -120,8 +120,7 @@ Araç asistanı, seçilen otomobilin belirli tarih aralığındaki servis kayıt
 - **AI sağlayıcı değişikliği:** İlk denenen model yeni kullanıcılara kapatılmıştı; sağlayıcıya bağımlılık `IAracAsistani` arayüzüyle soyutlandığından yalnız yapılandırma değiştirildi ve çevrimdışı yedek eklendi.
 - **Güvenlik açığı bulunan bağımlılık:** `System.Security.Cryptography.Pkcs` geçişli paketindeki bilinen açık, güncel sürüm doğrudan referansla giderildi; `dotnet list package --vulnerable` temiz.
 - **Gizli anahtarın yayın paketine girmesi:** Web SDK tüm JSON dosyalarını çıktıya kopyaladığından `appsettings.local.json` proje dosyasında yayından hariç tutuldu.
-- **Saydamlık sınırı:** WinForms ve DevExpress kontrolleri gerçek saydamlığı desteklemediğinden cam efekti, önceden bulanıklaştırılmış görselin konuma göre parça parça çizilmesiyle elde edildi.
-- **Arayüzde takılma:** Cam tema eklendikten sonra ekran geçişleri 1–1,5 saniye sürüyordu. Tahmin yerine ölçüm yapan bir hız modu (`UiSmoke --perf`) yazıldı; saydam alt kontrollerin cam yüzeyi tüm sayfa boyutunda tekrar tekrar çizdirdiği, liste zemininin tamponsuz ikinci kez çizildiği ve tablonun her ayar değişiminde yeniden yerleştiği bulundu. Çizim yalnız yenilenen bölgeyle sınırlandı, tablo ayarları tek seferde uygulandı; ekran açılışı 100–230 ms'ye indi. Ölçümler [doğrulama belgesindedir](DOGRULAMA.md).
+- **Arayüzde takılma:** İlk sürümdeki saydam cam tema eklendikten sonra ekran geçişleri 1–1,5 saniye sürüyordu. Tahmin yerine ölçüm yapan bir hız modu (`UiSmoke --perf`) yazıldı; saydam alt kontrollerin cam yüzeyi tüm sayfa boyutunda tekrar tekrar çizdirdiği, liste zemininin tamponsuz ikinci kez çizildiği ve tablonun her ayar değişiminde yeniden yerleştiği bulundu. Çizim yalnız yenilenen bölgeyle sınırlandı, tablo ayarları tek seferde uygulandı; ekran açılışı 100–230 ms'ye indi. Ölçümler [doğrulama belgesindedir](DOGRULAMA.md).
 - **Güncel güvenlik uyarısı:** `Microsoft.Extensions.Identity.Core` 10.0.12 için yayımlanan uyarılar, Identity ve EF Core paketlerinin 10.0.16 sürümüne yükseltilmesiyle giderildi.
 - **Ekran yerleşimi:** Otomatik ekran görüntüleri incelenerek kesilen sütunlar (içeriğe göre genişlik + yatay kaydırma), İngilizce kalan menü araması ve giriş kartı konumu düzeltildi.
 

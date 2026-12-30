@@ -85,7 +85,7 @@ public static class GridStyle
         ApplyGlassColors(view);
     }
 
-    /// <summary>Tablonun zeminini cam yüzeyin rengine uydurur; çift satırlar hafif koyu.</summary>
+    /// <summary>Tablonun zeminini kart yüzeyinin rengine uydurur; çift satırlar hafif koyu.</summary>
     public static void ApplyGlassColors(GridView view)
     {
         var even = Color.FromArgb(Math.Max(0, Glass.CardColor.R - 8), Math.Max(0, Glass.CardColor.G - 8), Math.Max(0, Glass.CardColor.B - 6));

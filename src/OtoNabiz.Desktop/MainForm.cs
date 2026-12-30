@@ -17,11 +17,11 @@ public sealed class MainForm : XtraForm
     private const int MaxWaitForDataMs = 350;
     private static readonly Size MenuIconSize = new(22, 22);
     private readonly IApiClient api;
-    /// <summary>Sayfaların yerleştiği alan; kenar boşluklarında tamirhane arka planı görünür.</summary>
+    /// <summary>Sayfaların yerleştiği alan; kenar boşlukları beyazdır.</summary>
     private readonly BackdropPanel content = new() { Dock = DockStyle.Fill, Padding = new Padding(12) };
     private readonly AccordionControl menu = new() { Dock = DockStyle.Fill };
 
-    /// <summary>Menüyü arka plan üzerinde "yüzen" bir cam şerit gibi gösteren kapsayıcı.</summary>
+    /// <summary>Menüyü beyaz zemin üzerinde ayrı bir şerit gibi gösteren kapsayıcı.</summary>
     private readonly BackdropPanel menuHost = new() { Dock = DockStyle.Left, Width = 262, Padding = new Padding(12, 12, 0, 12) };
     private readonly List<NavItem> items;
     private readonly Dictionary<AccordionControlElement, Fade> menuFades = [];

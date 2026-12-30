@@ -3,8 +3,8 @@ using DevExpress.XtraEditors;
 namespace OtoNabiz.Desktop;
 
 /// <summary>
-/// Ana pencerede açılan ekranların ortak temeli: sayfa doğrudan arka plan üzerindeyse yuvarlak cam
-/// yüzey, bir kartın içindeyse düz cam dolgu çizer. Diyaloglarda normal tema kullanılır.
+/// Ana pencerede açılan ekranların ortak temeli: sayfa doğrudan arka plan üzerindeyse yuvarlak köşeli
+/// yüzey, bir kartın içindeyse düz dolgu çizer. Diyaloglarda normal tema kullanılır.
 /// </summary>
 public abstract class GlassPage : XtraUserControl
 {
